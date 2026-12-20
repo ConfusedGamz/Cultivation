@@ -1,47 +1,73 @@
-# PROJECT_STATUS.md — Cultivation Development Handoff
+# PROJECT_STATUS.md — Cultivation Session Handoff
 
-> Concise handoff snapshot for agents resuming work. The authoritative records are:
-> **`DESIGN.md`** (established creative direction and open design questions, migrated verbatim from the original transfer handoff) and
-> **the actual source code**. This file never overrides either. Stewardship rules: **`AGENTS.md`**.
+Status snapshot and navigation aid for the next session. Not a transcript, not a design record — for those see the linked docs below. This file never overrides the source code or the design record.
+
+**Companion documents:**
+- **`AGENTS.md`** — stewardship rules in force (creative ownership, implementation discipline, documentation duties). Read first.
+- **`DESIGN.md`** — the authoritative record of established creative direction and deferred design questions.
+- **`README.md`** — how to build/run, plus the "Prototype boundaries" section cataloguing current placeholders.
+- **Source code** — `Cultivation/World.cs` (simulation), `Cultivation/View.cs` (shared abstract UI), hosts: `Cultivation/Preview.cs` (WinForms) and `Cultivation/Main.cs` (Godot).
 
 ## Current state
 
-First playable foundation of **Cultivation** (xianxia life simulation; player directs an individual's life across decades — cultivation, trades, exploration, relationships, legacy). Standalone desktop, 2D interface-driven. Dual-host architecture: shared C# simulation (`Cultivation/World.cs`) and shared UI (`Cultivation/View.cs`) hosted by both a Windows Forms preview (`Preview.cs`, .NET Framework 4.8, `Build.ps1`) and a Godot 4.5.1 .NET host (`Cultivation/Main.cs`). XML persistence per host (`%LOCALAPPDATA%\CultivationPreview\world.xml` vs `user://world.xml`). Repository: **https://github.com/ConfusedGamz/Cultivation** (private, SHA-256, branch `main`). No gameplay development has started yet — everything in the repo is the verified transferred foundation plus build/export tooling.
+**Cultivation** — xianxia life simulation; player directs an individual's life across decades (cultivation, trades, exploration, relationships, legacy). Standalone desktop, 2D interface-driven.
 
-## Completed work (verified)
+First playable foundation exists and is fully verified on both hosts; **no gameplay development beyond the transferred prototype has started yet.** Dual-host architecture: shared C# simulation + shared abstract UI, hosted by a Windows Forms preview (.NET Framework 4.8, `Build.ps1`) and a Godot 4.5.1 .NET host. XML persistence per host.
 
-- **Transfer integrity:** all files hash-match `Verification.txt` (re-checked before every commit batch this session).
-- **Windows preview rebuild:** `Build.ps1` → `100 seeds passed. Resumed road encounters: 43` (matches handoff record).
-- **Godot 4.5.1 host verification** (handoff §8 task, done in throwaway copies, never modifying game files): headless import/build 0 errors; 9/9 in-engine C# harness (world gen, cultivation math, save/load incl. RNG state, gather, travel, encounter continue, chronicle modal, 1200×760 screenshot); OS-level real-cursor click test incl. resize stretch-mapping; pixel parity vs Windows render (0 mismatches); .NET 9 determinism identical to Framework 4.8 (seeded `System.Random` is portable across hosts).
-- **Windows export:** export templates (mono 4.5.1) installed to `%APPDATA%\Godot\export_templates\4.5.1.stable.mono\`; `Cultivation/export_presets.cfg` ("Windows Desktop" preset) + `Cultivation/Cultivation.sln` (required for C# exports — the transfer had csproj but no sln; without it the export silently omits all C# code) committed; headless export 0 errors/warnings; exported exe smoke-tested (launches, responsive, titled "Cultivation"). Output: `Cultivation/build/windows/` (gitignored, reproducible).
-- **Version control:** local repo at `C:\Users\confu\Cultivation` → GitHub `ConfusedGamz/Cultivation`. Credential for git push stored in Windows Credential Manager. Godot `.uid` files committed per Godot guidance.
-- **`AGENTS.md`** adopted (development philosophy/stewardship rules) — this session, owner-provided.
-- **Migration cleanup (2026-12-20):** legacy transfer artifacts removed (`Cultivation-Handoff.md`, `Start-Here.txt`, `Verification.txt`, `Preview.png`); the authoritative design content survives verbatim in `DESIGN.md` (§1–§5); all removed files remain retrievable from git history.
+Repo: **https://github.com/ConfusedGamz/Cultivation** (private, SHA-256, branch `main`), canonical working copy `C:\Users\confu\Cultivation`, fully synced, clean tree. Push credentials already stored in Windows Credential Manager — `git push` works non-interactively.
 
-## Verification vs. implementation (important distinctions)
+## Completed work
 
-- **Verified by automated tests:** sim math, determinism, save/load, input mapping, render parity, export pipeline, exported-exe launch.
-- **NOT verified / needs human eyes:** Godot host font metrics vs preview (Segoe UI/Georgia vs `ThemeDB.FallbackFont`) — text overflow/wrapping differences unconfirmed; live playtest feel (no recorded feedback yet).
-- Known cosmetic quirk: editor-run game window briefly has an empty title (exported exe is fine — it is titled "Cultivation").
+- **Transferred foundation verified intact** (file hash checks during migration; original verification record preserved in git history at commit `230c6db` as `Verification.txt`).
+- **Windows preview rebuild:** `Build.ps1` → `100 seeds passed. Resumed road encounters: 43`.
+- **Godot host verification:** headless import/build 0 errors; 9/9 in-engine harness (world gen, cultivation math, save/load incl. RNG state, gather, travel, encounter continue, chronicle modal); OS-level real-cursor click test incl. resize stretch-mapping; pixel parity vs Windows render (0 mismatches); .NET 9 determinism identical to Framework 4.8 (seeded `System.Random` is portable — only unseeded usage changed in .NET 6).
+- **Windows export pipeline:** Godot mono 4.5.1 export templates installed; `export_presets.cfg` + `Cultivation.sln` committed (the .sln is **required** — csproj alone silently omits all C# from the export); headless export 0 errors/0 warnings; exported exe smoke-tested. Output in `Cultivation/build/windows/` (gitignored, reproducible via `godot --headless --export-release "Windows Desktop"`).
+- **GitHub migration:** history pushed and verified; legacy transfer artifacts retired (design content preserved verbatim in `DESIGN.md`, everything retrievable from git history); `AGENTS.md` adopted; README factually corrected (build/run instructions, host-verification status).
+- **Commit sequence on `main`:** `230c6db` foundation → `a75f9be` export preset + sln → `bf02a03` .uid files → `a246971` AGENTS.md + PROJECT_STATUS.md → `1b390bd` artifact retirement/DESIGN.md migration.
 
-## Established decisions (summary only — see `DESIGN.md`)
+## Verified vs. merely implemented
 
-Authoritative: Godot 4.5.1 standalone desktop; 2D interface-driven presentation; activity+duration time model (travel = distance/speed rounded up); world gen at save start, undiscovered areas develop; calculated randomness via eligibility rolls; shared tier ladder for all cultivation methods; potentials largely innate with elemental/demonic/heavenly aspects. Priority order: 1(t) character strategy + life simulation, 2 narrative simulation, 3 exploration, 4 institution management (optional). Prototype placeholders currently standing in for many of these (fixed Reed Ferry start, Metal potential 45–90, Iron Thread only, 7 fixed sites, 3 hardcoded individuals, courier favor with no downstream effect, etc.) are provisional examples, not design decisions — the README's "Prototype boundaries" section catalogues their current state.
+**Verified by automated evidence:** sim math, cross-runtime determinism, save/load, input hit-mapping, render parity, export pipeline, exported-exe launch/responsiveness.
 
-## Open questions (owner's call, not the agent's)
+**Implemented but NOT verified (needs human eyes):**
+- Godot host font metrics vs preview (Segoe UI/Georgia vs `ThemeDB.FallbackFont`) — text overflow/wrapping unconfirmed.
+- Live playtest feel — no recorded owner feedback yet.
 
-- **Next gameplay milestone direction is undecided.** Candidate directions were discussed (character creation; second tier/bottleneck; autonomous NPC choices; favor consequences) but **no decision is established** — do not treat any of them as chosen.
-- DESIGN.md §5 deferred design areas (heavenly/demonic overlay, rhythm/QTE practice, combat/failure/endings, method creation rules, succession, institution automation, art direction, production scope).
-- Whether the GitHub repo should become public (currently private).
+**Known cosmetic quirk:** editor-run game window briefly shows an empty title (exported exe is fine — titled "Cultivation").
 
-## Blockers
+## Incomplete work
 
-- None. (Historical, resolved: GitHub auth now via stored PAT credential; export templates installed.)
+Nothing mid-flight; the working tree is clean and all started tasks are finished. The two items above (font check, playtest) are flagged-but-unscheduled, awaiting human eyes. Gameplay development itself has not begun — that is the next phase, pending owner direction.
 
-## Development context / conventions
+## Decisions made and rationale
 
-- Game code changes go in shared `World.cs`/`View.cs` (both hosts inherit). Never modify creative content (names, values, mechanics) without owner approval.
-- Determinism guard-rail: `Checks.cs` 100-seed harness (both runtimes produce identical results — preserve this).
-- Verification culture: claims of "works" require actually running something; prefer in-engine or OS-level tests for host behavior.
-- Repo hygiene: `.godot/`, `build/`, `bin/obj`, `*.exe` ignored; commit messages describe verified state; never commit secrets.
-- Machine: Windows, Godot editor at `C:\Users\confu\Godot\Godot_v4.5.1-stable_mono_win64\`, .NET SDK 9 installed, git 2.47.1. Canonical working copy: `C:\Users\confu\Cultivation`.
+| Decision | Rationale |
+|---|---|
+| Repo at `ConfusedGamz/Cultivation`, private, SHA-256 | Owner's deliberate choices (account switch mid-migration; SHA-256 matches GitHub's current default object format). Local repo was re-initialized as SHA-256 to match. |
+| `AGENTS.md` as stewardship charter, this file as session snapshot | Separates durable rules (AGENTS.md) from volatile status (this file), per owner's structure. |
+| Design content lives in `DESIGN.md`, handoff transcript retired | Keeps established creative direction verbatim without legacy transfer scaffolding; full history remains in git. |
+| Commit Godot `.uid` files | Stable script resource IDs; recommended by Godot 4.x guidance. |
+| Export output gitignored | ~250 MB and reproducible from source; repo stays lean. |
+| Game logic in shared `World.cs`/`View.cs` only | Both hosts inherit all gameplay changes; no host-specific duplication. |
+| Preserve 100-seed determinism harness (`Checks.cs`) | The regression guard for the shared sim across both runtimes. |
+
+## Open questions (owner's call — do not decide unilaterally)
+
+- **Next gameplay milestone direction is undecided.** Candidates were discussed — character creation; second tier/bottleneck; autonomous NPC choices; favor consequences — but **none is chosen.** Await owner direction.
+- `DESIGN.md` §5 deferred design areas (heavenly/demonic overlay, rhythm/QTE practice, combat/endings, method creation, succession, institution automation, art direction, scope).
+- Whether the repo should become public (currently private).
+
+## Recommended next steps
+
+1. Owner gives gameplay direction for the next milestone (the open question above).
+2. Implement in shared `World.cs`/`View.cs`; keep both hosts building and running; keep placeholders labeled as placeholders (see README "Prototype boundaries").
+3. After any sim change: run `Build.ps1`/`Checks.cs` (100 seeds / 43 resumed encounters) and the in-engine harness before claiming success.
+4. When convenient for the owner: visual check of Godot font rendering, and a live playtest — the two unverified items.
+5. Update this file after substantive work; commit with messages describing verified state; push.
+
+## Conventions & environment
+
+- Never modify creative content (names, values, mechanics) without owner approval; distinguish suggestions from established direction (see `AGENTS.md`).
+- Windows machine; Godot editor at `C:\Users\confu\Godot\Godot_v4.5.1-stable_mono_win64\`; .NET SDK 9; git 2.47.1 (SHA-256 support).
+- `.gitignore` excludes `.godot/`, `build/`, `bin/`, `obj/`, `*.exe`, `*.tmp`, `work/`.
+- No blockers.
