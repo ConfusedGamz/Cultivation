@@ -1,5 +1,5 @@
 # Cultivation • First playable
-Extract the ZIP and run CultivationPreview.exe on Windows with .NET Framework 4.8. This unsigned preview uses Windows Forms to host the same C# simulation, layout, drawing commands and controls as the Godot project. It runs without the editor. It is not an exported Godot binary.
+Run Build.ps1 in PowerShell to build the Windows Forms preview (CultivationPreview.exe) on Windows with .NET Framework 4.8. This unsigned preview uses Windows Forms to host the same C# simulation, layout, drawing commands and controls as the Godot project. It runs without the editor. It is not an exported Godot binary.
 
 ## Try a short run
 1. Cultivate seven days at Reed Ferry. Check your Qi and the three members of Pine Sect.
@@ -10,7 +10,7 @@ Extract the ZIP and run CultivationPreview.exe on Windows with .NET Framework 4.
 The preview stores its slot in %LOCALAPPDATA%\CultivationPreview\world.xml. Godot uses user://world.xml separately.
 
 ## Godot project
-Use Godot 4.5.1 .NET edition with .NET 9 SDK. Import Cultivation/project.godot, build the C# solution and run Main.tscn with F5. First build needs access to the Godot .NET packages. This host has not been compiled or run in Godot yet. Windows export requires matching .NET export templates.
+Use Godot 4.5.1 .NET edition with .NET 9 SDK. Import Cultivation/project.godot, build the C# solution and run Main.tscn with F5. First build needs access to the Godot .NET packages. This host has been verified on Godot 4.5.1 .NET: headless import and build, in-engine checks, real-cursor input tests and pixel parity against the Windows render. A Windows Desktop export preset is included in export_presets.cfg; matching .NET export templates are required to export.
 
 World.cs holds the serializable simulation. View.cs handles shared drawing and input. Main.cs connects these to Godot. Preview.cs is the separate Windows host. Checks.cs exercises 100 generated worlds and offscreen controls. Run Build.ps1 from the extracted folder in PowerShell to rebuild the preview and run checks.
 
