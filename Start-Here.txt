@@ -1,0 +1,3 @@
+I am continuing my original cultivation game. Read Cultivation-Handoff.md first, then README.md and the actual code. Preserve the priority order and my creative control. Treat examples and playtest values as provisional. Avoid restarting the brainstorm or asking a chain of small design questions.
+
+Godot is chosen. The playable Windows preview shares its C# simulation and UI with a Godot host that still needs verification. Start by checking the Godot build and first playable loop where possible. Preserve the working preview. Tell me what you verified, what remains blocked and which decisions actually need my input before adding new gameplay. Do not silently change the creative direction.

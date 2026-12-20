@@ -1,0 +1,18 @@
+# Cultivation • First playable
+Extract the ZIP and run CultivationPreview.exe on Windows with .NET Framework 4.8. This unsigned preview uses Windows Forms to host the same C# simulation, layout, drawing commands and controls as the Godot project. It runs without the editor. It is not an exported Godot binary.
+
+## Try a short run
+1. Cultivate seven days at Reed Ferry. Check your Qi and the three members of Pine Sect.
+2. Select a question mark and choose Explore. The route estimate uses distance divided by travel speed, rounded up to days.
+3. Compare the new site's Qi gain with the ferry. Cultivate for 30 days. Interruption is possible away from home. Choose Continue to complete the remaining days. Gathering always takes two days.
+4. Open Chronicle to inspect older developments. Save manually before generating a new world. Load restores the saved world, including any pending choice. There is one slot. Closing the game discards unsaved progress.
+
+The preview stores its slot in %LOCALAPPDATA%\CultivationPreview\world.xml. Godot uses user://world.xml separately.
+
+## Godot project
+Use Godot 4.5.1 .NET edition with .NET 9 SDK. Import Cultivation/project.godot, build the C# solution and run Main.tscn with F5. First build needs access to the Godot .NET packages. This host has not been compiled or run in Godot yet. Windows export requires matching .NET export templates.
+
+World.cs holds the serializable simulation. View.cs handles shared drawing and input. Main.cs connects these to Godot. Preview.cs is the separate Windows host. Checks.cs exercises 100 generated worlds and offscreen controls. Run Build.ps1 from the extracted folder in PowerShell to rebuild the preview and run checks.
+
+## Prototype boundaries
+All names, art, encounter writing, rates and balance are temporary. Seven sites vary in layout, properties and identity within a fixed regional pattern. Unvisited site positions are visible. Only the first cultivation tier is represented, with a repeating stage counter every 100 Qi. Favor is recorded without further effects. Three people advance and sect membership changes weekly using simple rolls. No strategic NPC planning, lineage, succession, combat, method creation or higher breakthroughs yet. The small simulation steps through days and has not been scaled to centuries.

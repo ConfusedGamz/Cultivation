@@ -1,0 +1,14 @@
+config_version=5
+[application]
+config/name="Cultivation"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.5", "C#", "GL Compatibility")
+[display]
+window/size/viewport_width=1200
+window/size/viewport_height=760
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+[dotnet]
+project/assembly_name="Cultivation"
+[rendering]
+renderer/rendering_method="gl_compatibility"

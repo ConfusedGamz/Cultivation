@@ -1,0 +1,18 @@
+# Build artifacts
+work/
+build/
+*.tmp
+*.exe
+
+# Godot editor/import caches and credentials
+.godot/
+
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+
+# OS noise
+Thumbs.db
+.DS_Store
