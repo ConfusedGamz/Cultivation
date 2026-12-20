@@ -9,6 +9,9 @@ Run Build.ps1 in PowerShell to build the Windows Forms preview (CultivationPrevi
 
 The preview stores its slot in %LOCALAPPDATA%\CultivationPreview\world.xml. Godot uses user://world.xml separately.
 
+## Version launcher
+Build.ps1 also builds Launcher.exe, a small window for testing parallel versions. Each version is a git branch checked out in its own worktree under worktrees/ (gitignored). New version… asks for a name and a starting branch. Launch rebuilds that version's preview when its sources are newer than its exe, then starts it with its own window title and save slot (%LOCALAPPDATA%\CultivationPreview\<name>); main keeps the default title and slot. Remove selected deletes working copies only, branches are kept, and promoting a version to main is a normal merge. Launcher.exe --list prints versions and build state for scripts and agents.
+
 ## Godot project
 Use Godot 4.5.1 .NET edition with .NET 9 SDK. Import Cultivation/project.godot, build the C# solution and run Main.tscn with F5. First build needs access to the Godot .NET packages. This host has been verified on Godot 4.5.1 .NET: headless import and build, in-engine checks, real-cursor input tests and pixel parity against the Windows render. A Windows Desktop export preset is included in export_presets.cfg; matching .NET export templates are required to export.
 

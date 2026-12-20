@@ -7,3 +7,9 @@ if ($LASTEXITCODE) { throw "Preview build failed" }
 if ($LASTEXITCODE) { throw "Checks build failed" }
 .\work\checks.exe
 if ($LASTEXITCODE) { throw "Checks failed" }
+& $compiler /nologo /optimize+ /target:winexe /out:Launcher.exe Launcher.cs
+if ($LASTEXITCODE) { throw "Launcher build failed" }
+& $compiler /nologo /optimize+ /main:LauncherChecks /out:work\launcher-checks.exe Launcher.cs LauncherChecks.cs Preview.cs Cultivation\World.cs Cultivation\View.cs
+if ($LASTEXITCODE) { throw "Launcher checks build failed" }
+.\work\launcher-checks.exe
+if ($LASTEXITCODE) { throw "Launcher checks failed" }

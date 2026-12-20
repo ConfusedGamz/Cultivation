@@ -1,5 +1,6 @@
 # Build artifacts
 work/
+worktrees/
 build/
 *.tmp
 *.exe

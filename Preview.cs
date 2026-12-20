@@ -2,6 +2,17 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+static class PreviewPaths{
+    static string Label(){
+        string l=Environment.GetEnvironmentVariable("CULTIVATION_LABEL");
+        return string.IsNullOrWhiteSpace(l)?null:l;
+    }
+    public static string SlotFolder(){
+        string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CultivationPreview");
+        string l=Label();return l==null?folder:Path.Combine(folder,l);
+    }
+    public static string Title(){return "Cultivation  \u2022  "+(Label()??"Playtest");}
+}
 class Surface:View{
     public Graphics g;
     Color C(string c){return ColorTranslator.FromHtml("#"+c);}
@@ -26,14 +37,14 @@ class Preview:Form {
     Surface screen=new Surface();
     float scale=1,dx,dy;
     Preview(){
-        Text="Cultivation  •  Playtest";
+        Text=PreviewPaths.Title();
         BackColor=Color.FromArgb(12,34,31);
         ClientSize=new Size(1200,760);
         MinimumSize=new Size(840,570);
         DoubleBuffered=true;
         ResizeRedraw=true;
         StartPosition=FormStartPosition.CenterScreen;
-        string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CultivationPreview");
+        string folder=PreviewPaths.SlotFolder();
         Directory.CreateDirectory(folder);
         screen.path=Path.Combine(folder,"world.xml");
     }
