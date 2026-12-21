@@ -18,6 +18,46 @@ Owner decisions (established in conversation, 2026-12-21):
   playing that save, and the real-world save timestamp. (All feasible: day/location live in
   `World`; playtime is a counter we track ourselves.)
 
+Owner amendments (2026-12-21, approval message):
+
+- Playthrough display names iterate: "Playthrough 1", "Playthrough 2", ... from a persistent
+  counter (numbers are never reused when a playthrough is emptied and removed). Eventually the
+  label will be the created character's name once character creation exists.
+- Autosave: yes — per-playthrough Autosave slot, overwritten on an interval. Interval default
+  1 minute for testing; production target 5-10 minutes. Configurable in the Gameplay tab.
+- Save performance is a design principle (see "Save performance" below).
+- Legacy import retained (mostly for test convenience).
+
+## Save performance (owner requirement: saves must stay quick and never become cumbersome)
+
+The game will eventually hold large per-character data (belongings, algorithms, faction state).
+Principles chosen now, so the format can grow without a rewrite:
+
+- One save = one full world snapshot (single atomic file, no index). Loading inherently needs
+  the whole world; this stays optimal for load no matter how big the world gets.
+- Today saves are tiny (single-digit KB XML) and browsing deserializes each file for
+  metadata; the cost is negligible and the list is always truthful (no index to drift).
+- Revisit trigger (documented deliberately): when worlds grow so that listing a playthrough
+  folder deserializes slowly or saves take noticeable seconds, add a small header read (peek
+  only the first XML element or a sidecar with Day/Location/PlayMinutes) — a contained change
+  inside the Store, invisible to the UI. Revisit if e.g. save+browser latency exceeds ~100ms.
+- Do not pre-optimize now: measure first when real content exists.
+
+## Save storage detail (amended)
+
+- Playthrough folders are numbered (`playthroughs/1`, `playthroughs/2`, ...) from a persistent
+  counter file, so labels stay stable and never shift when other playthroughs are removed.
+- The autosave is a dedicated file per playthrough (`autosave.xml`), shown as an "Autosave"
+  row in the browser; it is loadable like any save, never takes a slot number, and is
+  overwritten on each interval tick.
+
+## Autosave mechanics
+
+- The shared View exposes `Tick()`; hosts drive it on a short timer (WinForms Timer /
+  Godot Timer node). While in game, the View saves to the current playthrough's autosave
+  slot when the configured interval elapsed. Autosaving accrues playtime like a manual save.
+- Gameplay tab holds: Autosave Off / every 1 / 5 / 10 minutes (cycle control).
+
 ## User-facing behavior
 
 ### Main menu (shown at boot)
@@ -78,9 +118,11 @@ Godot `user://` globalized. Under each root:
 settings.xml
 world.xml            (legacy slot, see migration)
 playthroughs/
-  20261221-140903/   (id = playthrough creation time, sortable)
+  count.txt          (persistent next-playthrough number, never reused)
+  1/                 (folder = playthrough number)
     save-01.xml
     save-02.xml ...
+    autosave.xml
 ```
 
 - Save file = the serialized `World`, exactly as today (atomic tmp+replace). No index file;
