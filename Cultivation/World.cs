@@ -10,6 +10,8 @@ public class Place {
 }
 public class World {
     public int Seed,Day,Here,Goal,Left,Qi,Food=45,Speed=32,Affinity,Trust,Members=12;
+    public double PlayMinutes;
+    [XmlIgnore] public DateTime SessionStart;
     public int[] Progress=new int[3];
     public string[] People=new string[3];
     public Place[] Sites=new Place[7];
@@ -19,6 +21,7 @@ public class World {
 
     public static World Generate(int seed) {
         World w=new World{Seed=seed,State=(uint)seed+1};
+        w.SessionStart=DateTime.UtcNow;
         Random r=new Random(seed);
         w.Affinity=r.Next(45,91);
         string[] names={"Reed Ferry","Iron Peak","Tea Pass","Old Shrine","Cloud Gate","Pine Lake","Jade Ford"};
@@ -102,11 +105,16 @@ public class World {
         Advance();
     }
     public void Save(string path){
+        PlayMinutes+=(DateTime.UtcNow-SessionStart).TotalMinutes;
+        SessionStart=DateTime.UtcNow;
         using(var f=File.Create(path+".tmp"))new XmlSerializer(typeof(World)).Serialize(f,this);
         if(File.Exists(path))File.Replace(path+".tmp",path,null);
         else File.Move(path+".tmp",path);
     }
     public static World Load(string path){
-        using(var f=File.OpenRead(path))return (World)new XmlSerializer(typeof(World)).Deserialize(f);
+        World w;
+        using(var f=File.OpenRead(path))w=(World)new XmlSerializer(typeof(World)).Deserialize(f);
+        w.SessionStart=DateTime.UtcNow;
+        return w;
     }
 }

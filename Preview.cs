@@ -46,7 +46,23 @@ class Preview:Form {
         StartPosition=FormStartPosition.CenterScreen;
         string folder=PreviewPaths.SlotFolder();
         Directory.CreateDirectory(folder);
-        screen.path=Path.Combine(folder,"world.xml");
+        screen.QuitRequested=()=>Close();
+        screen.ApplyWindowMode=mode=>ApplyMode(mode);
+        screen.Root=folder;
+        screen.Boot();
+        var timer=new System.Windows.Forms.Timer{Interval=1000};
+        timer.Tick+=(s,e)=>{screen.Tick();Invalidate();};
+        timer.Start();
+    }
+    void ApplyMode(string mode){
+        if(mode=="Fullscreen"){
+            FormBorderStyle=FormBorderStyle.None;
+            WindowState=FormWindowState.Maximized;
+        }else{
+            FormBorderStyle=FormBorderStyle.Sizable;
+            WindowState=FormWindowState.Normal;
+            ClientSize=new Size(1200,760);
+        }
     }
     protected override void OnPaint(PaintEventArgs e){
         scale=Math.Min(ClientSize.Width/1200f,ClientSize.Height/760f);

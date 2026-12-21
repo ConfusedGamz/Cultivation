@@ -3,7 +3,14 @@ public partial class Main : Node2D {
     private Canvas screen;
     public override void _Ready(){
         screen=new Canvas(this);
-        screen.path=ProjectSettings.GlobalizePath("user://world.xml");
+        screen.QuitRequested=()=>GetTree().Quit();
+        screen.ApplyWindowMode=mode=>DisplayServer.WindowSetMode(
+            mode=="Fullscreen"?DisplayServer.WindowMode.Fullscreen:DisplayServer.WindowMode.Windowed);
+        screen.Root=ProjectSettings.GlobalizePath("user://");
+        screen.Boot();
+        var t=new Timer{WaitTime=1.0,Autostart=true};
+        t.Timeout+=()=>{screen.Tick();QueueRedraw();};
+        AddChild(t);
     }
     public override void _Input(InputEvent input){
         if(input is InputEventMouseButton mouse && mouse.Pressed && mouse.ButtonIndex==MouseButton.Left){

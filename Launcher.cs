@@ -55,6 +55,7 @@ public static class Versions{
         if(!File.Exists(exe))return true;
         DateTime newest=DateTime.MinValue;
         foreach(string f in new[]{Path.Combine(dir,"Preview.cs"),
+                                  Path.Combine(dir,"Cultivation","Store.cs"),
                                   Path.Combine(dir,"Cultivation","World.cs"),
                                   Path.Combine(dir,"Cultivation","View.cs")})
             if(File.Exists(f)){DateTime t=File.GetLastWriteTimeUtc(f);if(t>newest)newest=t;}
@@ -66,7 +67,7 @@ public static class Versions{
         var p=new ProcessStartInfo{FileName=csc,WorkingDirectory=dir,UseShellExecute=false,
             CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,
             Arguments="/nologo /optimize+ /target:winexe /out:\"CultivationPreview.exe\" "+
-                      "\"Preview.cs\" \"Cultivation\\World.cs\" \"Cultivation\\View.cs\""};
+                      "\"Preview.cs\" \"Cultivation\\Store.cs\" \"Cultivation\\World.cs\" \"Cultivation\\View.cs\""};
         using(var x=Process.Start(p)){
             string e=x.StandardError.ReadToEnd()+x.StandardOutput.ReadToEnd();
             x.WaitForExit();return x.ExitCode==0?null:e.Trim();
