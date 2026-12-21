@@ -1,0 +1,137 @@
+# Main menu, options, and playthrough save management — design (2026-12-21)
+
+## Intent
+
+The game currently boots straight into a generated world with one save slot per host. This
+feature adds a real front end: a main menu, an options screen, and a save system where each
+playthrough is a container holding multiple saves, so the player can resume any point of any
+playthrough at will.
+
+Owner decisions (established in conversation, 2026-12-21):
+
+- Playthroughs are never named by the player. The main menu offers **New Game, Continue,
+  Load, Options, Quit**.
+- The **Load** screen groups saves by playthrough (sublists), one group per playthrough.
+- **New Game** starts character creation — that phase is explicitly **out of scope here** and
+  will slot in later; for now New Game generates a fresh world and enters it.
+- Save rows show: slot number per playthrough, in-game day, current location, time spent
+  playing that save, and the real-world save timestamp. (All feasible: day/location live in
+  `World`; playtime is a counter we track ourselves.)
+
+## User-facing behavior
+
+### Main menu (shown at boot)
+
+```
+┌──────────────────────────────────────────┐
+│              CULTIVATION                  │
+│                                           │
+│         [ New Game ]                      │
+│         [ Continue ]        (dimmed if    │
+│         [ Load ]             no saves)   │
+│         [ Options ]                       │
+│         [ Quit ]                          │
+└──────────────────────────────────────────┘
+```
+
+- **Continue** loads the most recent save of the most recent playthrough.
+- **Load** opens the playthrough browser (below).
+- **Options** opens the options screen (below). Reachable from both the main menu and in-game.
+- **Quit** closes the game.
+
+### Load / save browser
+
+```
+┌─ LOAD ───────────────────────────────────────────────┐
+│ Playthrough · started 21 Dec 2026 · seed 004123      │
+│   Save 1   Day 37   Jade Ford     2h 14m   14:02 ✓    │
+│   Save 2   Day 5    Reed Ferry    3h 41m   12:55  ✗  │
+│ Playthrough · started 20 Dec 2026 · seed 099871      │
+│   Save 1   Day 12   Old Shrine     1h 03m   09:31  ✗  │
+│                            [ Back ]                   │
+└──────────────────────────────────────────────────────┘
+```
+
+- Rows are grouped per playthrough, newest playthrough first; saves within a playthrough
+  newest first (slot numbers are per playthrough).
+- Click a row to load it. The ✗ deletes (with a confirm modal). ✓ marks the save that is
+  currently loaded, if any.
+- The same browser doubles as the **in-game Save** screen, but save-side: rows overwrite
+  their slot, plus a final **[ New save ]** row that appends the next slot number.
+
+### In-game
+
+- The top bar's separate Save / Load / New world buttons are replaced by a single **Menu**
+  button opening an overlay: Save, Load, Options, Return to Main Menu, Resume. Chronicle
+  stays a top-bar button.
+- **Return to Main Menu** saves nothing implicitly and warns that unsaved progress is lost.
+- Main menu or load never deletes a playthrough with the data still on disk — deletion is
+  per save row only. (An "empty playthrough" disappears from the list when its last save is
+  deleted; the folder is removed.)
+
+## Storage layout (per host, per version)
+
+Roots unchanged in spirit: preview `%LOCALAPPDATA%\CultivationPreview\[version-label]`,
+Godot `user://` globalized. Under each root:
+
+```
+settings.xml
+world.xml            (legacy slot, see migration)
+playthroughs/
+  20261221-140903/   (id = playthrough creation time, sortable)
+    save-01.xml
+    save-02.xml ...
+```
+
+- Save file = the serialized `World`, exactly as today (atomic tmp+replace). No index file;
+  metadata (day, location, playtime) is read by deserializing each save — worlds are small.
+- Real-world timestamp = file write time.
+- Legacy migration: on first run with no `playthroughs/` folder, an existing `world.xml` is
+  imported as a new playthrough with one save, then the legacy path is retired.
+- Playthrough display shows start date and seed (both stored in the save / derivable).
+- Versions (launcher labels) keep separate roots, as today — saves are per version.
+
+## Playtime tracking
+
+- `World` gains `double PlayMinutes` and a non-serialized session anchor
+  (`XmlIgnore`). `World.Load` stamps "session started now"; `World.Save` adds elapsed
+  session time to `PlayMinutes` before serializing. Quitting without saving doesn't count
+  that session — acceptable and simple; noted here deliberately.
+
+## Options screen
+
+Tabs as the owner listed; stored in `settings.xml` at the host root, loaded at boot,
+written on change.
+
+- **Gameplay** — empty for now (future home of immersion/info toggles, per DESIGN.md §4).
+- **Display** — window mode: Windowed / Fullscreen (applied by each host immediately).
+- **Audio** — Music and Effects volume sliders (stored now, take effect when audio exists).
+- **Controls** — placeholder note that the game is mouse-driven; keybindings come later.
+
+Tabs with no live settings are still shown, labeled as future, so the structure is stable.
+
+## Architecture
+
+- `View` gains a first-class screen state (`Menu`, `Game`, plus menu sub-screens: main,
+  load/save browser, options). All rendering stays shared drawing primitives; hosts are
+  unchanged except:
+  - `Main.cs` globalizes the playthroughs/settings paths and applies display settings
+    (Godot `DisplayServer` window mode).
+  - WinForms preview applies window mode in `Preview.cs` (borderless + maximized).
+- `World.cs` changes are additive: playtime fields, and `Save`/`Load` unchanged in
+  signature. The 100-seed `Checks.cs` harness must stay green untouched; new checks cover
+  browser logic, migration, slot numbering, playtime accumulation, and settings round-trip.
+- Alternatives considered:
+  - Menus as stacked modals reusing the existing modal system — rejected; the main menu is
+    a screen, not a dialog, and input routing differs.
+  - An index/manifest file per playthrough — rejected; an index can drift from reality,
+    and deserializing tiny XML saves is cheap and always truthful.
+- Development happens on `main` (foundational plumbing that every future mechanic needs);
+  the modular version-branch workflow starts with the mechanics work that follows
+  (character creation etc.).
+
+## Out of scope
+
+- Character creation (New Game goes straight to world gen until that phase is designed).
+- Autosave (unrequested; can be a later Options toggle).
+- Renaming saves/playthroughs, playthrough deletion beyond empty-folder cleanup.
